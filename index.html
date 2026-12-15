@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CCIH — Módulo Cirúrgico</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -13,7 +13,7 @@
   --text:#1a1916;--text2:#6b6960;--text3:#9e9c93;
   --green:#2d6a2d;--green-bg:#e8f3e8;--amber:#7a4f00;--amber-bg:#fef3d9;
   --red:#8b1a1a;--red-bg:#fdeaea;--blue:#1a3a6b;--blue-bg:#e8eef8;
-  --font-d:'Inter',sans-serif;--font-b:'Inter',sans-serif;--r:6px;
+  --font-d:'IBM Plex Sans','Segoe UI',Roboto,Arial,sans-serif;--font-b:'IBM Plex Sans','Segoe UI',Roboto,Arial,sans-serif;--font-m:'IBM Plex Mono',ui-monospace,monospace;--r:6px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;}
@@ -284,6 +284,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);}
 .hm-rt{position:relative;height:14px;border-radius:7px;background:var(--surface2);border:1px solid var(--border)}.hm-rt i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#2d6a2d;opacity:.4}.hm-rg.hit .hm-rt i{opacity:1}.hm-rt b{position:absolute;top:-5px;bottom:-5px;width:3px;background:#b4326e;border-radius:2px}
 .hm-rg .c{text-align:right;font-weight:700}.hm-bd{font-size:12px;color:var(--text2)}.hm-rg.hit .hm-bd{color:#2d6a2d;font-weight:600}
 .hm-note{border:1px solid var(--border);background:var(--surface);border-radius:var(--r);padding:12px 14px;margin-bottom:1rem;font-size:13px}.hm-note.er{border-color:#b4326e;color:#b4326e}
+.hm-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}.hm-hb.sel{background:var(--accent-bg)}
+.badge{font-family:var(--font-m);font-size:11px;}
 </style>
 <!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -1054,6 +1056,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);}
 <div class="section" id="tab-higiene">
   <div class="page-title" style="font-size:20px;font-weight:600;margin-bottom:4px;">Higiene das mãos</div>
   <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;">Indicador de adesão a partir das observações individuais exportadas do aplicativo do hospital.</p>
+  <div style="display:flex;gap:6px;margin-bottom:1rem;"><button class="hm-chip on" id="hm-sub-adesao" onclick="hcPane('adesao')">Adesão (observações)</button><button class="hm-chip" id="hm-sub-consumo" onclick="hcPane('consumo')">Consumo álcool/sabonete</button></div>
+  <div id="hm-pane-adesao">
   <div class="card" id="hm-ctl" style="padding:1rem;">
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
       <label style="font-size:12px;color:var(--text2);display:grid;gap:4px;">Mês<select id="hm-mes" onchange="hmSetMes(this.value)" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);min-width:11em;"></select></label>
@@ -1084,7 +1088,35 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);}
   <div class="card" id="hm-meses-card" style="display:none;"><div style="font-weight:600;margin-bottom:6px;">Meses importados</div><div id="hm-meses"></div></div>
   <div class="card" id="hm-log-card" style="display:none;"><div style="font-weight:600;margin-bottom:6px;">Registro de alterações</div><div id="hm-log" style="overflow-x:auto;"></div></div>
 </div>
-
+<div id="hm-pane-consumo" style="display:none;">
+  <div class="card" style="padding:1rem;">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+      <label style="font-size:12px;color:var(--text2);display:grid;gap:4px;">Setor<select id="hc-setor" onchange="hcSetSetor(this.value)" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);min-width:12em;"></select></label>
+      <label style="font-size:12px;color:var(--text2);display:grid;gap:4px;">Ano<select id="hc-ano" onchange="hcSetAno(this.value)" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);"></select></label>
+      <button class="btn hc-adm" onclick="hcNovoSetor()">+ Novo setor</button>
+      <button class="btn hc-adm" onclick="hcExcluirSetor()">Excluir setor</button>
+    </div>
+  </div>
+  <div id="hc-msg"></div>
+  <div class="card hc-adm" style="padding:1rem;">
+    <div style="font-weight:600;margin-bottom:8px;" id="hc-ftit">Inserir dados do mês</div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+      <label style="font-size:12px;color:var(--text2);display:grid;gap:4px;">Mês/Ano<input type="month" id="hc-f-ym" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);width:11em;"></label>
+      <label style="font-size:12px;color:var(--text2);display:grid;gap:4px;">Álcool gel (mL)<input type="number" id="hc-f-a" min="0" step="any" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);width:9em;"></label>
+      <label style="font-size:12px;color:var(--text2);display:grid;gap:4px;">Sabão líquido (mL)<input type="number" id="hc-f-s" min="0" step="any" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);width:9em;"></label>
+      <label style="font-size:12px;color:var(--text2);display:grid;gap:4px;">Pacientes-dia<input type="number" id="hc-f-p" min="1" step="1" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);width:8em;"></label>
+      <button class="btn pri" onclick="hcSalvar()">Salvar</button><button class="btn" onclick="hcLimpar()">Limpar</button>
+    </div>
+    <p style="font-size:11px;color:var(--text3);margin-top:8px;">Álcool e sabão por paciente-dia são calculados automaticamente. Salvar um mês que já existe neste setor substitui os valores.</p>
+  </div>
+  <div class="card"><div style="font-weight:600;margin-bottom:8px;" id="hc-ttit">Consumo</div><div style="overflow-x:auto;"><table class="hm-t" id="hc-tab"></table></div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:1.25rem;">
+    <div class="card" id="hc-c1"><div style="font-weight:600;">Consumo por paciente-dia (mL)</div><div style="font-size:12px;color:var(--text2);margin-bottom:6px;" id="hc-c1t"></div><div style="position:relative;height:280px;"><canvas id="hc-ch1"></canvas></div><div class="hm-xb" data-html2canvas-ignore="true"><button class="btn" onclick="hmShot('hc-c1','copy')">Copiar imagem</button><button class="btn" onclick="hmShot('hc-c1','dl')">Baixar PNG</button></div></div>
+    <div class="card" id="hc-c2"><div style="font-weight:600;">Volume consumido (mL)</div><div style="font-size:12px;color:var(--text2);margin-bottom:6px;" id="hc-c2t"></div><div style="position:relative;height:280px;"><canvas id="hc-ch2"></canvas></div><div class="hm-xb" data-html2canvas-ignore="true"><button class="btn" onclick="hmShot('hc-c2','copy')">Copiar imagem</button><button class="btn" onclick="hmShot('hc-c2','dl')">Baixar PNG</button></div></div>
+  </div>
+  <div class="card" id="hc-c3"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div style="font-weight:600;">Comparativo entre setores (mL por paciente-dia)</div><label style="font-size:12px;color:var(--text2);">Mês <select id="hc-cmp" onchange="hcSetCmp(this.value)" style="padding:6px 10px;border:1px solid var(--border);border-radius:var(--r);"></select></label></div><div style="position:relative;height:300px;margin-top:8px;"><canvas id="hc-ch3"></canvas></div><div class="hm-xb" data-html2canvas-ignore="true"><button class="btn" onclick="hmShot('hc-c3','copy')">Copiar imagem</button><button class="btn" onclick="hmShot('hc-c3','dl')">Baixar PNG</button></div></div>
+</div>
+</div>
 <div class="section" id="tab-atividade">
   <div class="phdr">
     <div><div class="ptitle">Atividade dos usuários</div><div class="psub">Histórico de ações por membro da equipe</div></div>
@@ -4871,7 +4903,7 @@ function renderCharts() {
    HIGIENE DAS MÃOS (dados em nó separado do Firebase: ccih_hm)
    ========================================================= */
 var HM_REF='ccih_hm';
-var HM={meses:{},cfg:{},log:{},ym:null,unit:'',pending:null,ligado:false};
+var HM={consumo:{},meses:{},cfg:{},log:{},ym:null,unit:'',pending:null,ligado:false};
 var HM_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 var HM_MOM=['Antes de tocar o paciente','Antes de procedimento limpo/asséptico','Após risco de exposição a fluidos corporais','Após tocar o paciente','Após tocar superfícies próximas ao paciente'];
 var HM_CATS=['Médicos','Enfermeiros','Técnicos de enfermagem','Outros'];
@@ -4972,8 +5004,8 @@ function hmLigar(){
   db.ref(HM_REF).on('value',function(snap){
     var d=snap.val()||{};HM.meses={};
     var ms=d.meses||{};Object.keys(ms).forEach(function(k){var m=ms[k];if(m&&m.rows)HM.meses[k]=m;});
-    HM.cfg=d.config||{};HM.log=d.log||{};
-    var tab=document.getElementById('tab-higiene');if(tab&&tab.classList.contains('active')){try{hmRender();}catch(e){console.error(e);}}
+    HM.cfg=d.config||{};HM.log=d.log||{};HM.consumo=d.consumo||{};
+    var tab=document.getElementById('tab-higiene');if(tab&&tab.classList.contains('active')){try{hmRender();}catch(e){console.error(e);}try{if(document.getElementById('hm-pane-consumo').style.display!=='none')hcRender();}catch(e){console.error(e);}}
   },function(err){HM.ligado=false;hmMsg('Não foi possível ler os dados de higiene das mãos: '+hmEsc(err&&err.message),true);});
 }
 function hmLogar(acao,detalhe){try{db.ref(HM_REF+'/log').push({em:new Date().toISOString(),usuario:getNomeUsuario(_usuarioAtual&&_usuarioAtual.email),acao:acao,detalhe:detalhe||''});}catch(e){}}
@@ -5102,6 +5134,86 @@ function hmShot(id,modo){
     },'image/png');
   }).catch(function(e){hmMsg(hmEsc(e&&e.message||e),true);});
 }
+/* ---------- Consumo de álcool gel / sabão líquido ---------- */
+var HC={setor:'',ano:'',cmp:'',charts:{},edit:null};
+function hcKey(n){return String(n).trim().replace(/[.#$\[\]\/]/g,'-');}
+function hcNum(v){return v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function hcDiv(a,p){return p>0?a/p:null;}
+function hcFmt(v){return v==null?'–':hcNum(v);}
+function hcInt(v){return Number(v).toLocaleString('pt-BR');}
+function hcMsg(t,err){var e=document.getElementById('hc-msg');e.innerHTML=t?'<div class="hm-note'+(err?' er':'')+'">'+hmEsc(t)+'</div>':'';if(t&&!err)setTimeout(function(){e.innerHTML='';},2500);}
+function hcPane(p){
+  document.getElementById('hm-pane-adesao').style.display=p==='adesao'?'':'none';
+  document.getElementById('hm-pane-consumo').style.display=p==='consumo'?'':'none';
+  document.getElementById('hm-sub-adesao').classList.toggle('on',p==='adesao');
+  document.getElementById('hm-sub-consumo').classList.toggle('on',p==='consumo');
+  if(p==='consumo')hcRender();else try{hmRender();}catch(e){}
+}
+function hcSetores(){var c=HM.consumo||{};return Object.keys(c).sort(function(a,b){return hmUcmp((c[a].nome||a),(c[b].nome||b));});}
+function hcSetSetor(v){HC.setor=v;HC.ano='';hcLimpar();hcRender();}
+function hcSetAno(v){HC.ano=v;hcRender();}
+function hcSetCmp(v){HC.cmp=v;hcRender();}
+function hcNovoSetor(){
+  if(!isAdmin())return;var n=prompt('Nome do novo setor (ex.: UTI 01):');if(!n||!n.trim())return;n=n.trim();var k=hcKey(n);
+  if(HM.consumo&&HM.consumo[k]){hcMsg('Esse setor já existe.',true);return;}
+  db.ref(HM_REF+'/consumo/'+k+'/nome').set(n).then(function(){HC.setor=k;hmLogar('Criou setor de consumo',n);}).catch(function(e){hcMsg('Erro: '+(e&&e.message),true);});
+}
+function hcExcluirSetor(){
+  if(!isAdmin()||!HC.setor)return;var s=HM.consumo[HC.setor];
+  if(!confirm('Excluir o setor "'+(s.nome||HC.setor)+'" e todos os seus dados de consumo? Esta ação não pode ser desfeita.'))return;
+  db.ref(HM_REF+'/consumo/'+HC.setor).remove().then(function(){hmLogar('Excluiu setor de consumo',s.nome||HC.setor);HC.setor='';}).catch(function(e){hcMsg('Erro: '+(e&&e.message),true);});
+}
+function hcLimpar(){HC.edit=null;['hc-f-ym','hc-f-a','hc-f-s','hc-f-p'].forEach(function(i){document.getElementById(i).value='';});document.getElementById('hc-ftit').textContent='Inserir dados do mês';}
+function hcEditar(ym){
+  var m=HM.consumo[HC.setor].meses[ym];HC.edit=ym;
+  document.getElementById('hc-f-ym').value=ym;document.getElementById('hc-f-a').value=m.a;document.getElementById('hc-f-s').value=m.s;document.getElementById('hc-f-p').value=m.p;
+  document.getElementById('hc-ftit').textContent='Editando '+hmCap(hmYmName(ym));window.scrollTo(0,0);
+}
+function hcSalvar(){
+  if(!isAdmin()||!HC.setor){hcMsg('Escolha ou crie um setor primeiro.',true);return;}
+  var ym=document.getElementById('hc-f-ym').value,a=parseFloat(document.getElementById('hc-f-a').value),s=parseFloat(document.getElementById('hc-f-s').value),p=parseFloat(document.getElementById('hc-f-p').value);
+  if(!/^\d{4}-\d{2}$/.test(ym)){hcMsg('Informe o mês/ano.',true);return;}
+  if(isNaN(a)||a<0||isNaN(s)||s<0){hcMsg('Informe álcool gel e sabão líquido (0 ou mais).',true);return;}
+  if(isNaN(p)||p<=0){hcMsg('Pacientes-dia deve ser maior que zero.',true);return;}
+  var nome=HM.consumo[HC.setor].nome||HC.setor,ja=HM.consumo[HC.setor].meses&&HM.consumo[HC.setor].meses[ym];
+  if(ja&&HC.edit!==ym&&!confirm('Já existe '+hmYmName(ym)+' em '+nome+'. Substituir os valores?'))return;
+  db.ref(HM_REF+'/consumo/'+HC.setor+'/meses/'+ym).set({a:a,s:s,p:p}).then(function(){hmLogar(ja?'Alterou consumo':'Inseriu consumo',nome+' · '+hmYmName(ym));HC.ano=ym.slice(0,4);hcLimpar();hcMsg('Salvo: '+nome+' · '+hmYmName(ym)+'.');}).catch(function(e){hcMsg('Erro ao salvar: '+(e&&e.message),true);});
+}
+function hcExcluirMes(ym){
+  if(!isAdmin())return;if(!confirm('Excluir '+hmYmName(ym)+' deste setor?'))return;
+  db.ref(HM_REF+'/consumo/'+HC.setor+'/meses/'+ym).remove().then(function(){hmLogar('Excluiu consumo',(HM.consumo[HC.setor].nome||HC.setor)+' · '+hmYmName(ym));}).catch(function(e){hcMsg('Erro: '+(e&&e.message),true);});
+}
+function hcChart(id,cfg){if(HC.charts[id]){try{HC.charts[id].destroy();}catch(e){}}var el=document.getElementById(id);if(!el||typeof Chart==='undefined')return;HC.charts[id]=new Chart(el,cfg);}
+function hcRender(){
+  var adm=isAdmin(),ss=hcSetores();
+  Array.prototype.forEach.call(document.querySelectorAll('.hc-adm'),function(e){e.style.display=adm?'':'none';});
+  if(HC.setor&&ss.indexOf(HC.setor)<0)HC.setor='';
+  if(!HC.setor&&ss.length)HC.setor=ss[0];
+  document.getElementById('hc-setor').innerHTML=ss.length?ss.map(function(k){return '<option value="'+hmEsc(k)+'"'+(k===HC.setor?' selected':'')+'>'+hmEsc(HM.consumo[k].nome||k)+'</option>';}).join(''):'<option value="">(nenhum setor)</option>';
+  var tab=document.getElementById('hc-tab');
+  if(!HC.setor){tab.innerHTML='<tbody><tr><td style="color:var(--text2);">'+(adm?'Nenhum setor ainda. Use “+ Novo setor” para começar.':'Nenhum dado de consumo cadastrado ainda.')+'</td></tr></tbody>';document.getElementById('hc-ttit').textContent='Consumo';['hc-ch1','hc-ch2','hc-ch3'].forEach(function(i){if(HC.charts[i]){try{HC.charts[i].destroy();}catch(e){}delete HC.charts[i];}});return;}
+  var S=HM.consumo[HC.setor],M=S.meses||{},nome=S.nome||HC.setor,yrs={};
+  Object.keys(M).forEach(function(k){yrs[k.slice(0,4)]=1;});yrs[String(new Date().getFullYear())]=1;
+  var ys=Object.keys(yrs).sort().reverse();if(!HC.ano||!yrs[HC.ano])HC.ano=ys[0];
+  document.getElementById('hc-ano').innerHTML=ys.map(function(y){return '<option'+(y===HC.ano?' selected':'')+'>'+y+'</option>';}).join('');
+  var mk=Object.keys(M).filter(function(k){return k.slice(0,4)===HC.ano;}).sort();
+  document.getElementById('hc-ttit').textContent=nome+' · '+HC.ano;
+  var th='<thead><tr><th>Mês/Ano</th><th class="n">Álcool gel (mL)</th><th class="n">Sabão líquido (mL)</th><th class="n">Pacientes-dia</th><th class="n">Álcool gel (mL/paciente-dia)</th><th class="n">Sabão líquido (mL/paciente-dia)</th>'+(adm?'<th></th>':'')+'</tr></thead>';
+  tab.innerHTML=th+'<tbody>'+(mk.length?mk.slice().reverse().map(function(k){var m=M[k];return '<tr><td>'+k.slice(0,4)+'/'+k.slice(5)+'</td><td class="n">'+hcInt(m.a)+'</td><td class="n">'+hcInt(m.s)+'</td><td class="n">'+hcInt(m.p)+'</td><td class="n"><b>'+hcFmt(hcDiv(m.a,m.p))+'</b></td><td class="n"><b>'+hcFmt(hcDiv(m.s,m.p))+'</b></td>'+(adm?'<td class="n" style="white-space:nowrap;"><button class="btn" style="padding:3px 8px;font-size:11px;" onclick="hcEditar(\''+k+'\')">Editar</button> <button class="btn" style="padding:3px 8px;font-size:11px;" onclick="hcExcluirMes(\''+k+'\')">Excluir</button></td>':'')+'</tr>';}).join(''):'<tr><td colspan="7" style="color:var(--text2);">Nenhum dado em '+HC.ano+' para este setor.</td></tr>')+'</tbody>';
+  var labs=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  function ser(f){return labs.map(function(l,i){var k=HC.ano+'-'+String(i+1).padStart(2,'0');return M[k]?f(M[k]):null;});}
+  var tip=function(c){return c.dataset.label+': '+hcNum(c.parsed.y);};
+  document.getElementById('hc-c1t').textContent=nome+' · '+HC.ano;document.getElementById('hc-c2t').textContent=nome+' · '+HC.ano;
+  hcChart('hc-ch1',{type:'line',data:{labels:labs,datasets:[{label:'Álcool gel',data:ser(function(m){return hcDiv(m.a,m.p);}),borderColor:'#1f5fae',backgroundColor:'#1f5fae',tension:.25,spanGaps:true},{label:'Sabão líquido',data:ser(function(m){return hcDiv(m.s,m.p);}),borderColor:'#c2410c',backgroundColor:'#c2410c',tension:.25,spanGaps:true}]},options:{locale:'pt-BR',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:tip}}},scales:{y:{beginAtZero:true,title:{display:true,text:'mL / paciente-dia'}}}}});
+  hcChart('hc-ch2',{type:'bar',data:{labels:labs,datasets:[{label:'Álcool gel (mL)',data:ser(function(m){return m.a;}),backgroundColor:'#1f5fae'},{label:'Sabão líquido (mL)',data:ser(function(m){return m.s;}),backgroundColor:'#c2410c'}]},options:{locale:'pt-BR',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,title:{display:true,text:'mL'}}}}});
+  // comparativo entre setores
+  var all={};ss.forEach(function(k){var mm=HM.consumo[k].meses||{};Object.keys(mm).forEach(function(m){if(mm[m].a>0||mm[m].s>0)all[m]=1;});});
+  var am=Object.keys(all).sort().reverse();if(!HC.cmp||!all[HC.cmp])HC.cmp=am[0]||'';
+  document.getElementById('hc-cmp').innerHTML=am.map(function(m){return '<option value="'+m+'"'+(m===HC.cmp?' selected':'')+'>'+hmEsc(hmCap(hmYmName(m)))+'</option>';}).join('');
+  var cs=ss.filter(function(k){return HM.consumo[k].meses&&HM.consumo[k].meses[HC.cmp];});
+  hcChart('hc-ch3',{type:'bar',data:{labels:cs.map(function(k){return HM.consumo[k].nome||k;}),datasets:[{label:'Álcool gel',data:cs.map(function(k){var m=HM.consumo[k].meses[HC.cmp];return hcDiv(m.a,m.p);}),backgroundColor:'#1f5fae'},{label:'Sabão líquido',data:cs.map(function(k){var m=HM.consumo[k].meses[HC.cmp];return hcDiv(m.s,m.p);}),backgroundColor:'#c2410c'}]},options:{locale:'pt-BR',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:tip}}},scales:{y:{beginAtZero:true,title:{display:true,text:'mL / paciente-dia'}}}}});
+}
+
 TAB_FNS.higiene=hmShow;
 </script>
 </body>
