@@ -250,6 +250,26 @@ textarea{resize:vertical;min-height:72px;}
 .login-loading{font-size:12px;color:var(--text3);font-family:var(--font-d);margin-top:10px;text-align:center;}
 .welcome-info strong{color:var(--text);}
 
+/* Layout "Clara" */
+:root{--bg:#eaeff6;--surface2:#f1f5fa;--border:#dfe5ee;--text:#1c2430;--text2:#667085;--text3:#8a94a6;--accent:#1f5fae;--accent-bg:#e4eefb;--r:10px;}
+.header{background:#fff;color:var(--text);border-bottom:1px solid var(--border);}
+.hlogo{background:var(--accent);border-radius:8px;}.hlogo svg rect{fill:#fff;}
+.htitle{color:var(--accent);font-size:15px;font-weight:700;letter-spacing:0;}
+.hsub,.hdate{color:var(--text2);}
+.hbtn{border:1px solid var(--border);background:#fff;color:var(--text);}
+.hbtn:hover{background:var(--surface2);border-color:var(--border);color:var(--text);}
+.hbtn.imp{border-color:var(--border);background:#fff;}
+.sidebar{background:#fff;border-right:1px solid var(--border);}
+.nitem{color:var(--text);font-weight:500;border-radius:8px;}
+.nitem:hover{background:var(--surface2);color:var(--text);}
+.nitem.active{background:var(--accent-bg);color:var(--accent);font-weight:600;}
+.nlabel{color:var(--text3);}
+.card,.metric{border-radius:12px;}
+.btn.pri{background:var(--accent);border-color:var(--accent);}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+.hm-chip.on{background:var(--accent);border-color:var(--accent);}
+.hm-hb.sel{background:var(--accent-bg);}
+
 /* Higiene das mãos */
 .hm-xb{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}.hm-xb .btn{padding:4px 10px;font-size:12px}
 .hm-fig{position:relative;height:280px}.hm-fig svg{position:absolute;inset:0;width:100%;height:100%}
@@ -371,7 +391,7 @@ textarea{resize:vertical;min-height:72px;}
       <svg viewBox="0 0 14 14" fill="none"><path d="M1 11L4 7l3 2 3-5 3 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Gráficos
     </button>
     <button class="nitem" onclick="showTab('higiene',this)">
-      <svg viewBox="0 0 14 14" fill="none"><path d="M7 1.5C5 4.5 3.5 6 3.5 8.2a3.5 3.5 0 007 0C10.5 6 9 4.5 7 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Higiene das mãos
+      <svg viewBox="0 0 14 14" fill="none"><path d="M4.2 7.2V3a.8.8 0 011.6 0v3m0-3.6a.8.8 0 011.6 0V6m0-2.8a.8.8 0 011.6 0V6.6m0-2a.8.8 0 011.6 0v3.2c0 2.4-1.5 4-3.7 4-1.7 0-2.6-.8-3.6-2.2L2 8.1a.8.8 0 011.2-1l1 1.1" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Higiene das mãos
     </button>
   </div>
   <div id="nav-admin" style="display:none;">
@@ -1055,7 +1075,7 @@ textarea{resize:vertical;min-height:72px;}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem;">
       <div class="card"><div style="font-weight:600;" id="hm-utit">Adesão por unidade</div><div style="font-size:12px;color:var(--text2);margin-bottom:6px;">Clique numa unidade para filtrar o painel.</div><div id="hm-ulist"></div></div>
       <div class="card"><div style="font-weight:600;margin-bottom:6px;">Turno e método</div><table class="hm-t" id="hm-tturno"></table><table class="hm-t" id="hm-tmet" style="margin-top:12px;"></table></div>
-      <div class="card"><div style="font-weight:600;margin-bottom:6px;">Técnica e não conformidades</div><table class="hm-t" id="hm-tnc"></table><div style="font-weight:600;margin:14px 0 6px;">Pacientes em precaução</div><table class="hm-t" id="hm-tpr"></table></div>
+      <div class="card"><div style="font-weight:600;margin-bottom:6px;">Não conformidades</div><table class="hm-t" id="hm-tnc"></table><div style="font-weight:600;margin:14px 0 6px;">Pacientes em precaução</div><table class="hm-t" id="hm-tpr"></table></div>
     </div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:600;">Resumo para a CCIH</div><button class="btn" onclick="hmCopiar()">Copiar resumo</button></div><p id="hm-sum" style="font-size:14px;line-height:1.6;margin-top:8px;"></p></div>
     <div class="card"><div style="font-weight:600;margin-bottom:6px;">Observações registradas</div><div id="hm-obs" style="overflow-x:auto;"></div></div>
@@ -5022,8 +5042,7 @@ function hmRender(){
   document.getElementById('hm-kpis').innerHTML=
    '<div class="hm-kpi"><div class="l">Adesão à higiene das mãos</div><div class="v hm-up">'+hmFmtP(ad)+'</div><div class="d">'+dl+'</div>'+mt+'</div>'+
    '<div class="hm-kpi"><div class="l">Oportunidades observadas</div><div class="v">'+A.n+'</div><div class="d">'+A.ok+' realizadas · '+(A.n-A.ok)+' não realizadas</div></div>'+
-   '<div class="hm-kpi"><div class="l">Momento de menor adesão</div><div class="v hm-down">'+(w<0?'–':hmFmtP(hmPct(A.mom[w].ok,A.mom[w].n)))+'</div><div class="d">'+(w<0?'':hmEsc((w+1)+' · '+HM_MOM[w]))+'</div></div>'+
-   '<div class="hm-kpi"><div class="l">Técnica correta</div><div class="v">'+hmFmtP(hmPct(A.corr,real))+'</div><div class="d">das '+real+' higienizações realizadas</div></div>';
+   '<div class="hm-kpi"><div class="l">Momento de menor adesão</div><div class="v hm-down">'+(w<0?'–':hmFmtP(hmPct(A.mom[w].ok,A.mom[w].n)))+'</div><div class="d">'+(w<0?'':hmEsc((w+1)+' · '+HM_MOM[w]))+'</div></div>';
   document.getElementById('hm-momtxt').textContent=uname+' · '+A.n+' oportunidades · '+hmFmtP(ad)+' de adesão';
   function md(o){return [{lab:'Total',n:o.n,ok:o.ok}].concat(o.mom.map(function(x,i){return {lab:String(i+1),n:x.n,ok:x.ok};}));}
   hmFig('hm-fmom',function(){hmBars('hm-fmom',md(A));});
@@ -5041,7 +5060,7 @@ function hmRender(){
   var tu=hmGroup(rows,function(r){return r[2]||'Sem turno';}).sort(function(a,b){return ordT.indexOf(a[0])-ordT.indexOf(b[0]);}).map(function(x){var g=hmAgg(x[1]);return [x[0],g.n,hmFmtP(hmPct(g.ok,g.n))];});
   document.getElementById('hm-tturno').innerHTML='<thead><tr><th>Turno</th><th class="n">Oport.</th><th class="n">Adesão</th></tr></thead><tbody>'+tu.map(tr).join('')+'</tbody>';
   document.getElementById('hm-tmet').innerHTML='<thead><tr><th>Método</th><th class="n">Qtde</th><th class="n">% das oport.</th></tr></thead><tbody>'+[2,1,0].map(function(i){return tr([HM_MET[i],A.met[i],hmFmtP(hmPct(A.met[i],A.n))]);}).join('')+'</tbody>';
-  document.getElementById('hm-tnc').innerHTML='<thead><tr><th>Item</th><th class="n">Qtde</th></tr></thead><tbody>'+[['Higiene realizada com técnica correta',A.corr],['Higiene realizada sem técnica correta',real-A.corr],['Uso de luvas em vez de higiene das mãos',A.lu],['Presença de adornos',A.ad],['Uso de unhas artificiais',A.un],['Quantidade insuficiente de produto',A.qi]].map(tr).join('')+'</tbody>';
+  document.getElementById('hm-tnc').innerHTML='<thead><tr><th>Item</th><th class="n">Qtde</th></tr></thead><tbody>'+[['Uso de luvas em vez de higiene das mãos',A.lu],['Presença de adornos',A.ad],['Uso de unhas artificiais',A.un],['Quantidade insuficiente de produto',A.qi]].map(tr).join('')+'</tbody>';
   var pg=hmGroup(rows.filter(function(r){return r[12];}),function(r){return r[12];}).map(function(x){var g=hmAgg(x[1]);return [x[0],g.n,hmFmtP(hmPct(g.ok,g.n))];}),sp=hmAgg(rows.filter(function(r){return !r[12];}));
   document.getElementById('hm-tpr').innerHTML=pg.length?'<thead><tr><th>Tipo</th><th class="n">Oport.</th><th class="n">Adesão</th></tr></thead><tbody>'+pg.map(tr).join('')+tr(['Sem precaução',sp.n,hmFmtP(hmPct(sp.ok,sp.n))])+'</tbody>':'<tbody><tr><td style="color:var(--text2);">Nenhuma oportunidade em paciente com precaução neste recorte.</td></tr></tbody>';
   var ob=rows.filter(function(r){return r[11];});
@@ -5060,7 +5079,7 @@ function hmRender(){
   if(meta!=null&&ad!=null)t+=' O resultado está '+(ad>=meta?'dentro':'abaixo')+' da meta de '+meta+'%.';
   if(w>=0)t+=' O momento de menor adesão foi o '+(w+1)+' – '+HM_MOM[w].toLowerCase()+' ('+hmFmtP(hmPct(A.mom[w].ok,A.mom[w].n))+' em '+A.mom[w].n+' oportunidades).';
   if(cw)t+=' Entre as categorias profissionais com ao menos 3 observações, a menor adesão foi de '+HM_CATS[cw.i].toLowerCase()+' ('+cw.p+'%).';
-  if(real)t+=' Das '+real+' higienizações realizadas, '+hmFmtP(hmPct(A.met[2],real))+' usaram produto alcoólico e '+hmFmtP(hmPct(A.corr,real))+' seguiram a técnica correta.';
+  if(real)t+=' Das '+real+' higienizações realizadas, '+hmFmtP(hmPct(A.met[2],real))+' usaram produto alcoólico.';
   var nc=[[A.lu,'uso de luvas em vez de higiene das mãos'],[A.ad,'presença de adornos'],[A.un,'unhas artificiais'],[A.qi,'quantidade insuficiente de produto']].filter(function(x){return x[0];});
   if(nc.length)t+=' Não conformidades registradas: '+nc.map(function(x){return x[1]+' ('+x[0]+')';}).join(', ')+'.';
   document.getElementById('hm-sum').textContent=t;
