@@ -249,6 +249,21 @@ textarea{resize:vertical;min-height:72px;}
 .login-err{font-size:12px;color:var(--red);font-family:var(--font-d);margin-top:10px;text-align:center;min-height:18px;}
 .login-loading{font-size:12px;color:var(--text3);font-family:var(--font-d);margin-top:10px;text-align:center;}
 .welcome-info strong{color:var(--text);}
+
+/* Higiene das mãos */
+.hm-xb{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}.hm-xb .btn{padding:4px 10px;font-size:12px}
+.hm-fig{position:relative;height:280px}.hm-fig svg{position:absolute;inset:0;width:100%;height:100%}
+.hm-lg{display:flex;gap:14px;font-size:12px;color:var(--text2);margin-top:4px}.hm-lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+.hm-t{width:100%;border-collapse:collapse;font-size:13px}.hm-t th,.hm-t td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--border)}.hm-t th{color:var(--text2);font-weight:500;font-size:12px}.hm-t .n{text-align:right}
+.hm-kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}.hm-kpi .l{font-size:12px;color:var(--text2)}.hm-kpi .v{font-size:30px;font-weight:700;line-height:1.15}.hm-kpi .d{font-size:12px;margin-top:2px;color:var(--text2)}
+.hm-up{color:#2d6a2d!important}.hm-down{color:#b4326e!important}
+.hm-chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:var(--font-b)}.hm-chip.on{background:var(--text);color:#fff;border-color:var(--text)}
+.hm-hb{display:grid;grid-template-columns:minmax(5em,9em) 1fr 3em 3em;gap:8px;align-items:center;width:100%;border:0;background:none;padding:5px 4px;font-size:13px;cursor:pointer;text-align:left;border-radius:4px;font-family:var(--font-b)}.hm-hb.sel{background:var(--surface2);font-weight:600}
+.hm-tr{height:12px;border-radius:6px;background:#b4326e;overflow:hidden}.hm-tr i{display:block;height:100%;background:#2d6a2d}
+.hm-rg{display:grid;grid-template-columns:minmax(7em,14em) 1fr 2.5em 8em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.hm-rt{position:relative;height:14px;border-radius:7px;background:var(--surface2);border:1px solid var(--border)}.hm-rt i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#2d6a2d;opacity:.4}.hm-rg.hit .hm-rt i{opacity:1}.hm-rt b{position:absolute;top:-5px;bottom:-5px;width:3px;background:#b4326e;border-radius:2px}
+.hm-rg .c{text-align:right;font-weight:700}.hm-bd{font-size:12px;color:var(--text2)}.hm-rg.hit .hm-bd{color:#2d6a2d;font-weight:600}
+.hm-note{border:1px solid var(--border);background:var(--surface);border-radius:var(--r);padding:12px 14px;margin-bottom:1rem;font-size:13px}.hm-note.er{border-color:#b4326e;color:#b4326e}
 </style>
 <!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -354,6 +369,9 @@ textarea{resize:vertical;min-height:72px;}
     <div class="nlabel">Análise</div>
     <button class="nitem" onclick="showTab('graficos',this)">
       <svg viewBox="0 0 14 14" fill="none"><path d="M1 11L4 7l3 2 3-5 3 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Gráficos
+    </button>
+    <button class="nitem" onclick="showTab('higiene',this)">
+      <svg viewBox="0 0 14 14" fill="none"><path d="M7 1.5C5 4.5 3.5 6 3.5 8.2a3.5 3.5 0 007 0C10.5 6 9 4.5 7 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Higiene das mãos
     </button>
   </div>
   <div id="nav-admin" style="display:none;">
@@ -1013,6 +1031,40 @@ textarea{resize:vertical;min-height:72px;}
 </div>
 
 <!-- ATIVIDADE DOS USUÁRIOS (somente Admin) -->
+<div class="section" id="tab-higiene">
+  <div class="page-title" style="font-size:20px;font-weight:600;margin-bottom:4px;">Higiene das mãos</div>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;">Indicador de adesão a partir das observações individuais exportadas do aplicativo do hospital.</p>
+  <div class="card" id="hm-ctl" style="padding:1rem;">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+      <label style="font-size:12px;color:var(--text2);display:grid;gap:4px;">Mês<select id="hm-mes" onchange="hmSetMes(this.value)" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);min-width:11em;"></select></label>
+      <label style="font-size:12px;color:var(--text2);display:grid;gap:4px;">Meta de adesão (%)<input id="hm-meta" type="number" min="0" max="100" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);width:7em;" onchange="hmSalvarMeta(this.value)"></label>
+      <span id="hm-imp-wrap" style="display:none;"><label class="btn" style="cursor:pointer;">Importar Excel<input type="file" id="hm-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="hmArquivo(this)"></label></span>
+      <button class="btn" onclick="hmShot('hm-dash','copy')">Copiar painel</button><button class="btn" onclick="hmShot('hm-dash','dl')">Baixar painel</button><span id="hm-per" style="font-size:12px;color:var(--text2);"></span>
+    </div>
+    <div id="hm-units" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;"></div>
+  </div>
+  <div id="hm-msg"></div>
+  <div id="hm-vazio" class="card" style="display:none;text-align:center;color:var(--text2);">Nenhum mês importado ainda.</div>
+  <div id="hm-dash" style="display:none;">
+    <div id="hm-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:1.25rem;"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:1.25rem;">
+      <div class="card" id="hm-c-mom"><div style="font-weight:600;">Adesão por momento</div><div id="hm-momtxt" style="font-size:12px;color:var(--text2);margin-bottom:6px;"></div><div class="hm-fig" id="hm-fmom"><svg></svg></div><div class="hm-lg"><span style="--c:#2d6a2d">Realizado</span><span style="--c:#b4326e">Não realizado</span></div><div class="hm-xb" data-html2canvas-ignore="true"><button class="btn" onclick="hmShot('hm-c-mom','copy')">Copiar imagem</button><button class="btn" onclick="hmShot('hm-c-mom','dl')">Baixar PNG</button></div></div>
+      <div class="card" id="hm-c-hist"><div style="font-weight:600;">Histórico mensal</div><div id="hm-histtxt" style="font-size:12px;color:var(--text2);margin-bottom:6px;"></div><div class="hm-fig" id="hm-fhist"><svg></svg></div><div class="hm-xb" data-html2canvas-ignore="true"><button class="btn" onclick="hmShot('hm-c-hist','copy')">Copiar imagem</button><button class="btn" onclick="hmShot('hm-c-hist','dl')">Baixar PNG</button></div></div>
+    </div>
+    <div class="card"><div style="font-weight:600;margin-bottom:8px;">Categorias profissionais</div><div id="hm-cats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem;">
+      <div class="card"><div style="font-weight:600;" id="hm-utit">Adesão por unidade</div><div style="font-size:12px;color:var(--text2);margin-bottom:6px;">Clique numa unidade para filtrar o painel.</div><div id="hm-ulist"></div></div>
+      <div class="card"><div style="font-weight:600;margin-bottom:6px;">Turno e método</div><table class="hm-t" id="hm-tturno"></table><table class="hm-t" id="hm-tmet" style="margin-top:12px;"></table></div>
+      <div class="card"><div style="font-weight:600;margin-bottom:6px;">Técnica e não conformidades</div><table class="hm-t" id="hm-tnc"></table><div style="font-weight:600;margin:14px 0 6px;">Pacientes em precaução</div><table class="hm-t" id="hm-tpr"></table></div>
+    </div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:600;">Resumo para a CCIH</div><button class="btn" onclick="hmCopiar()">Copiar resumo</button></div><p id="hm-sum" style="font-size:14px;line-height:1.6;margin-top:8px;"></p></div>
+    <div class="card"><div style="font-weight:600;margin-bottom:6px;">Observações registradas</div><div id="hm-obs" style="overflow-x:auto;"></div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div style="font-weight:600;">Meta dos observadores</div><label style="font-size:12px;color:var(--text2);">Meta de observações <input id="hm-metaobs" type="number" min="1" max="999" style="padding:6px 8px;width:5em;border:1px solid var(--border);border-radius:var(--r);" onchange="hmSalvarMetaObs(this.value)"></label></div><p id="hm-obssum" style="font-size:13px;margin:6px 0 10px;"></p><div id="hm-robs"></div><p style="font-size:11px;color:var(--text3);margin-top:8px;">Conta as observações de cada observador no mês, em todas as unidades. A linha vertical marca a meta.</p></div>
+  </div>
+  <div class="card" id="hm-meses-card" style="display:none;"><div style="font-weight:600;margin-bottom:6px;">Meses importados</div><div id="hm-meses"></div></div>
+  <div class="card" id="hm-log-card" style="display:none;"><div style="font-weight:600;margin-bottom:6px;">Registro de alterações</div><div id="hm-log" style="overflow-x:auto;"></div></div>
+</div>
+
 <div class="section" id="tab-atividade">
   <div class="phdr">
     <div><div class="ptitle">Atividade dos usuários</div><div class="psub">Histórico de ações por membro da equipe</div></div>
@@ -4793,6 +4845,245 @@ function renderCharts() {
     });
   }
 }
+</script>
+<script>
+/* =========================================================
+   HIGIENE DAS MÃOS (dados em nó separado do Firebase: ccih_hm)
+   ========================================================= */
+var HM_REF='ccih_hm';
+var HM={meses:{},cfg:{},log:{},ym:null,unit:'',pending:null,ligado:false};
+var HM_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var HM_MOM=['Antes de tocar o paciente','Antes de procedimento limpo/asséptico','Após risco de exposição a fluidos corporais','Após tocar o paciente','Após tocar superfícies próximas ao paciente'];
+var HM_CATS=['Médicos','Enfermeiros','Técnicos de enfermagem','Outros'];
+var HM_MET=['Não higienizou','Água e sabão','Produto alcoólico'];
+function hmEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function hmNorm(s){return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();}
+function hmYes(x){return Number(x)>0||['sim','s','x','true'].indexOf(hmNorm(x))>=0;}
+function hmCatOf(p){var n=hmNorm(p);if(/tec/.test(n)&&/enferm/.test(n))return 2;if(/^enfermeir/.test(n))return 1;if(/medic/.test(n))return 0;return 3;}
+function hmPct(a,b){return b?Math.round(a/b*100):null;}
+function hmFmtP(v){return v==null?'–':v+'%';}
+function hmYmName(ym){var p=ym.split('-');return HM_MES[+p[1]-1]+' '+p[0];}
+function hmCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function hmDBR(iso){return iso?iso.slice(8,10)+'/'+iso.slice(5,7):'';}
+function hmDT(iso){var d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function hmUcmp(a,b){var ua=/^uti/i.test(a),ub=/^uti/i.test(b);return ua!==ub?(ua?-1:1):a.localeCompare(b,'pt',{numeric:true});}
+function hmToISO(v){
+  if(typeof v==='number'&&v>20000){return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);}
+  if(v instanceof Date){return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');}
+  var s=String(v==null?'':v).trim(),m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:null;
+}
+function hmMsg(html,err){var e=document.getElementById('hm-msg');e.innerHTML=html?'<div class="hm-note'+(err?' er':'')+'">'+html+'</div>':'';}
+
+/* ---------- leitura do Excel ---------- */
+function hmParse(wb){
+  var hosp='',rows=[];
+  wb.SheetNames.forEach(function(name){
+    var a=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:''});
+    a.forEach(function(r){if(!hosp&&hmNorm(r[0])==='hospital'&&r[1])hosp=String(r[1]);});
+    var hi=-1;for(var i=0;i<a.length;i++){var hs=a[i].map(hmNorm);if(hs.indexOf('momento')>=0&&hs.indexOf('unidade')>=0){hi=i;break;}}
+    if(hi<0)return;
+    var H=a[hi].map(hmNorm);
+    function ix(k){return H.indexOf(k);}
+    function sw(k){for(var j=0;j<H.length;j++){if(H[j].indexOf(k)===0)return j;}return -1;}
+    var c={d:ix('data'),q:sw('quantidade de obs'),ob:ix('observador'),u:ix('unidade'),t:ix('turno'),p:ix('profissional'),m:ix('momento'),nh:sw('nao higienizou'),ag:sw('com agua'),al:sw('produto alcool'),ok:sw('a higiene das maos foi realizada corretamente'),ad:sw('presenca de adornos'),lu:sw('uso de luvas'),un:sw('uso de unhas'),qi:sw('quantidade insuficiente'),oo:sw('outras obs')};
+    if(c.d<0||c.u<0||c.m<0||(c.nh<0&&c.ag<0&&c.al<0))throw new Error('A planilha não tem as colunas esperadas (Data, Unidade, Momento, Não Higienizou / Com água e sabão / Produto alcoólico).');
+    var prc=[];H.forEach(function(h,j){if(h.indexOf('precaucao')===0)prc.push(j);});
+    function g(r,j){return j<0?'':r[j];}
+    a.slice(hi+1).forEach(function(r){
+      var d=hmToISO(g(r,c.d)),mm=parseInt(String(g(r,c.m)),10);
+      if(!d||!(mm>=1&&mm<=5))return;
+      var s=hmYes(g(r,c.nh))?0:hmYes(g(r,c.ag))?1:hmYes(g(r,c.al))?2:0;
+      var pi=-1;for(var k=0;k<prc.length;k++){if(hmYes(r[prc[k]])){pi=prc[k];break;}}
+      rows.push([d,String(g(r,c.u)).trim()||'Sem unidade',String(g(r,c.t)).trim(),String(g(r,c.p)).trim(),mm,s,hmYes(g(r,c.ok))?1:0,hmYes(g(r,c.ad))?1:0,hmYes(g(r,c.lu))?1:0,hmYes(g(r,c.un))?1:0,hmYes(g(r,c.qi))?1:0,String(g(r,c.oo)).trim().slice(0,300),pi<0?'':String(a[hi][pi]).trim(),String(g(r,c.ob)).trim(),Math.max(1,Number(g(r,c.q))||1)]);
+    });
+  });
+  if(!rows.length)throw new Error('Nenhuma observação encontrada no arquivo.');
+  return {hosp:hosp,rows:rows};
+}
+function hmAgg(rows){
+  function z(){return {n:0,ok:0};}
+  var o={n:0,ok:0,mom:[z(),z(),z(),z(),z()],cat:[0,1,2,3].map(function(){return {n:0,ok:0,mom:[z(),z(),z(),z(),z()]};}),met:[0,0,0],corr:0,ad:0,lu:0,un:0,qi:0};
+  rows.forEach(function(r){var w=r[14],k=r[5]>0?w:0,ca=o.cat[hmCatOf(r[3])],mi=r[4]-1;
+    o.n+=w;o.ok+=k;o.mom[mi].n+=w;o.mom[mi].ok+=k;ca.n+=w;ca.ok+=k;ca.mom[mi].n+=w;ca.mom[mi].ok+=k;
+    o.met[r[5]]+=w;if(r[5]>0&&r[6])o.corr+=w;o.ad+=r[7]*w;o.lu+=r[8]*w;o.un+=r[9]*w;o.qi+=r[10]*w;});
+  return o;
+}
+function hmWorst(moms){var b=-1;moms.forEach(function(m,i){if(!m.n)return;if(b<0||m.ok/m.n<moms[b].ok/moms[b].n||(m.ok/m.n===moms[b].ok/moms[b].n&&m.n>moms[b].n))b=i;});return b;}
+function hmGroup(rows,f){var m={},ks=[];rows.forEach(function(r){var k=f(r);if(!m[k]){m[k]=[];ks.push(k);}m[k].push(r);});return ks.map(function(k){return [k,m[k]];});}
+
+/* ---------- gráficos SVG ---------- */
+var HM_OK='#2d6a2d',HM_NO='#b4326e',HM_INK='#1a1916',HM_MUT='#6b6960',HM_LINE='#dddbd3';
+function hmNiceStep(v){var p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p,c=[1,2,5,10].reduce(function(a,b){return Math.abs(b-f)<Math.abs(a-f)?b:a;});return Math.max(1,c*p);}
+var HM_DRAWS=[];
+function hmFig(id,fn){var el=document.getElementById(id);if(!el)return;HM_DRAWS=HM_DRAWS.filter(function(d){return d.id!==id;});HM_DRAWS.push({id:id,fn:fn});fn();}
+window.addEventListener('resize',function(){HM_DRAWS.forEach(function(d){try{d.fn();}catch(e){}});});
+function hmBars(id,data){
+  var el=document.getElementById(id);if(!el)return;var s=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  var dm=Math.max.apply(null,[4].concat(data.map(function(d){return d.n;}))),step=hmNiceStep(dm/4),max=Math.ceil(dm*1.1/step)*step,nt=Math.round(max/step),mL=10+String(max).length*7,mR=6,mT=22,mB=26,iw=W-mL-mR,ih=H-mT-mB,st=iw/data.length,bw=Math.min(58,st*0.64),o='';
+  for(var i=0;i<=nt;i++){var v=step*i,y=mT+ih-ih*v/max;o+='<line x1="'+mL+'" x2="'+(W-mR)+'" y1="'+y+'" y2="'+y+'" stroke="'+HM_LINE+'"/><text x="'+(mL-5)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="'+HM_MUT+'">'+v+'</text>';}
+  data.forEach(function(d,i){var x=mL+st*i+(st-bw)/2,b=mT+ih,ho=ih*d.ok/max,hn=ih*(d.n-d.ok)/max,p=hmPct(d.ok,d.n),cx=x+bw/2;
+    if(hn>0)o+='<rect x="'+x+'" y="'+(b-ho-hn)+'" width="'+bw+'" height="'+hn+'" rx="3" fill="'+HM_NO+'"/>';
+    if(ho>0)o+='<rect x="'+x+'" y="'+(b-ho)+'" width="'+bw+'" height="'+ho+'" rx="3" fill="'+HM_OK+'"/>';
+    if(d.n&&ho>=17)o+='<text x="'+cx+'" y="'+(b-ho/2+4)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">'+p+'%</text>';
+    if(d.n&&hn>=17)o+='<text x="'+cx+'" y="'+(b-ho-hn/2+4)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">'+(100-p)+'%</text>';
+    o+='<text x="'+cx+'" y="'+(b-ho-hn-7)+'" text-anchor="middle" font-size="13" font-weight="700" fill="'+HM_INK+'">'+d.n+'</text><text x="'+cx+'" y="'+(H-7)+'" text-anchor="middle" font-size="12" fill="'+HM_MUT+'">'+hmEsc(d.lab)+'</text>';});
+  s.innerHTML=o;
+}
+function hmLine(id,pts,meta){
+  var el=document.getElementById(id);if(!el)return;var s=el.querySelector('svg'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  var mL=38,mR=22,mT=26,mB=30,iw=W-mL-mR,ih=H-mT-mB,n=pts.length,o='';
+  function X(i){return n<2?mL+iw/2:mL+iw*i/(n-1);}function Y(v){return mT+ih-ih*v/100;}
+  for(var v=0;v<=100;v+=20)o+='<line x1="'+mL+'" x2="'+(W-mR)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+HM_LINE+'"/><text x="'+(mL-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="'+HM_MUT+'">'+v+'%</text>';
+  if(meta!=null)o+='<line x1="'+mL+'" x2="'+(W-mR)+'" y1="'+Y(meta)+'" y2="'+Y(meta)+'" stroke-dasharray="6 5" stroke-width="2" stroke="'+HM_INK+'"/><text x="'+(W-mR)+'" y="'+(Y(meta)-6)+'" text-anchor="end" font-size="11" font-weight="600" fill="'+HM_INK+'">meta '+meta+'%</text>';
+  var q=pts.map(function(p,i){return p.v==null?null:[X(i),Y(p.v)];}),d='';
+  q.forEach(function(t,i){if(t)d+=(d&&q[i-1]?'L':'M')+t[0]+' '+t[1];});
+  o+='<path d="'+d+'" fill="none" stroke-width="3" stroke="'+HM_NO+'"/>';
+  var step=n>8&&W<520?2:1;
+  pts.forEach(function(p,i){if(q[i])o+='<circle cx="'+q[i][0]+'" cy="'+q[i][1]+'" r="'+(p.cur?7:5)+'" fill="'+HM_NO+'" stroke="#fff" stroke-width="2"/><text x="'+q[i][0]+'" y="'+(q[i][1]-12)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+HM_INK+'">'+p.v+'%</text>';
+    if(i%step===0||p.cur)o+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" '+(p.cur?'font-weight="700" ':'')+'fill="'+HM_MUT+'">'+hmEsc(p.lab)+'</text>';});
+  s.innerHTML=o;
+}
+
+/* ---------- Firebase (nó separado) ---------- */
+function hmLigar(){
+  if(HM.ligado)return;HM.ligado=true;
+  db.ref(HM_REF).on('value',function(snap){
+    var d=snap.val()||{};HM.meses={};
+    var ms=d.meses||{};Object.keys(ms).forEach(function(k){var m=ms[k];if(m&&m.rows)HM.meses[k]=m;});
+    HM.cfg=d.config||{};HM.log=d.log||{};
+    var tab=document.getElementById('tab-higiene');if(tab&&tab.classList.contains('active')){try{hmRender();}catch(e){console.error(e);}}
+  },function(err){HM.ligado=false;hmMsg('Não foi possível ler os dados de higiene das mãos: '+hmEsc(err&&err.message),true);});
+}
+function hmLogar(acao,detalhe){try{db.ref(HM_REF+'/log').push({em:new Date().toISOString(),usuario:getNomeUsuario(_usuarioAtual&&_usuarioAtual.email),acao:acao,detalhe:detalhe||''});}catch(e){}}
+function hmSalvarMeta(v){if(!isAdmin())return;var n=parseInt(v,10);if(isNaN(n)||n<0||n>100){hmMsg('Meta inválida (0 a 100).',true);return;}db.ref(HM_REF+'/config/meta').set(n).then(function(){hmLogar('Alterou a meta de adesão',n+'%');});}
+function hmSalvarMetaObs(v){if(!isAdmin())return;var n=parseInt(v,10);if(isNaN(n)||n<1||n>999){hmMsg('Meta inválida.',true);return;}db.ref(HM_REF+'/config/metaObs').set(n).then(function(){hmLogar('Alterou a meta dos observadores',String(n));});}
+function hmSetMes(v){HM.ym=v;HM.unit='';hmRender();}
+function hmSetUnit(u){HM.unit=u;hmRender();}
+
+/* ---------- importação ---------- */
+function hmArquivo(inp){
+  var f=inp.files&&inp.files[0];inp.value='';if(!f||!isAdmin())return;
+  hmMsg('Lendo '+hmEsc(f.name)+'…');
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'}),p=hmParse(wb),g=hmGroup(p.rows,function(r){return r[0].slice(0,7);});
+      g.sort(function(a,b){return a[0]<b[0]?-1:1;});
+      HM.pending={file:f.name,hosp:p.hosp,meses:g.map(function(x){var rows=x[1];rows.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;});return {ym:x[0],rows:rows,first:rows[0][0],last:rows[rows.length-1][0]};})};
+      var li=HM.pending.meses.map(function(x){var un={};x.rows.forEach(function(r){un[r[1]]=1;});
+        return '<li>'+hmEsc(hmCap(hmYmName(x.ym)))+': '+x.rows.length+' observações de '+hmDBR(x.first)+' a '+hmDBR(x.last)+', '+Object.keys(un).length+' unidades'+(HM.meses[x.ym]?' · <b>vai substituir os dados atuais deste mês</b>':'')+'</li>';}).join('');
+      hmMsg('<b>Arquivo lido: '+hmEsc(f.name)+'</b><ul style="margin:8px 0 12px 20px;">'+li+'</ul><button class="btn" onclick="hmSalvarImport()">Salvar</button> <button class="btn" onclick="hmCancelar()">Cancelar</button>');
+    }catch(e){hmMsg(hmEsc(e.message||e),true);}
+  };
+  rd.onerror=function(){hmMsg('Não foi possível ler o arquivo.',true);};
+  rd.readAsArrayBuffer(f);
+}
+function hmCancelar(){HM.pending=null;hmMsg('');}
+function hmSalvarImport(){
+  var P=HM.pending;if(!P||!isAdmin())return;HM.pending=null;hmMsg('Salvando…');
+  var por=getNomeUsuario(_usuarioAtual&&_usuarioAtual.email),at=new Date().toISOString(),jobs=P.meses.map(function(x){
+    return db.ref(HM_REF+'/meses/'+x.ym).set({rows:x.rows,first:x.first,last:x.last,at:at,by:por,file:P.file,hosp:P.hosp||'',n:x.rows.length});});
+  Promise.all(jobs).then(function(){HM.ym=P.meses[P.meses.length-1].ym;hmLogar('Importou',P.meses.map(function(x){return hmYmName(x.ym)+' ('+x.rows.length+')';}).join(', ')+' · '+P.file);hmMsg('Dados salvos: '+P.meses.map(function(x){return hmCap(hmYmName(x.ym));}).join(', ')+'.');})
+  .catch(function(e){hmMsg('Não foi possível salvar: '+hmEsc(e&&e.message),true);});
+}
+function hmExcluirMes(ym){
+  if(!isAdmin())return;if(!confirm('Excluir os dados de '+hmCap(hmYmName(ym))+'? Esta ação não pode ser desfeita.'))return;
+  db.ref(HM_REF+'/meses/'+ym).remove().then(function(){hmLogar('Excluiu mês',hmYmName(ym));hmMsg(hmCap(hmYmName(ym))+' excluído.');}).catch(function(e){hmMsg('Erro: '+hmEsc(e&&e.message),true);});
+}
+
+/* ---------- tela ---------- */
+function hmShow(){hmLigar();hmRender();}
+function hmRender(){
+  var adm=isAdmin(),yms=Object.keys(HM.meses).sort().reverse(),has=yms.length>0;
+  document.getElementById('hm-imp-wrap').style.display=adm?'':'none';
+  document.getElementById('hm-vazio').style.display=has?'none':'block';
+  document.getElementById('hm-vazio').textContent=adm?'Nenhum mês importado ainda. Use “Importar Excel” para começar.':'Nenhum mês importado ainda.';
+  document.getElementById('hm-dash').style.display=has?'':'none';
+  document.getElementById('hm-meses-card').style.display=has?'':'none';
+  document.getElementById('hm-log-card').style.display=adm?'':'none';
+  var meta=HM.cfg.meta!=null?HM.cfg.meta:null,MO=HM.cfg.metaObs||40;
+  var mi=document.getElementById('hm-meta');if(document.activeElement!==mi)mi.value=meta==null?'':meta;mi.disabled=!adm;
+  var moi=document.getElementById('hm-metaobs');if(document.activeElement!==moi)moi.value=MO;moi.disabled=!adm;
+  if(adm)hmRenderLog();
+  if(!has)return;
+  if(!HM.meses[HM.ym])HM.ym=yms[0];
+  document.getElementById('hm-mes').innerHTML=yms.map(function(y){return '<option value="'+y+'"'+(y===HM.ym?' selected':'')+'>'+hmEsc(hmCap(hmYmName(y)))+'</option>';}).join('');
+  var M=HM.meses[HM.ym],uset={};yms.forEach(function(y){HM.meses[y].rows.forEach(function(r){uset[r[1]]=1;});});
+  var units=Object.keys(uset).sort(hmUcmp);if(HM.unit&&units.indexOf(HM.unit)<0)HM.unit='';
+  document.getElementById('hm-units').innerHTML=[''].concat(units).map(function(u){return '<button class="hm-chip'+(u===HM.unit?' on':'')+'" data-u="'+hmEsc(u)+'" onclick="hmSetUnit(this.getAttribute(\'data-u\'))">'+(u?hmEsc(u):'Todas as unidades')+'</button>';}).join('');
+  var uname=HM.unit||'Todas as unidades',rows=HM.unit?M.rows.filter(function(r){return r[1]===HM.unit;}):M.rows,A=hmAgg(rows);
+  document.getElementById('hm-per').textContent='Dados de '+hmDBR(M.first)+' a '+hmDBR(M.last)+' · importado em '+new Date(M.at).toLocaleDateString('pt-BR')+' por '+(M.by||'—');
+  var pp=HM.ym.split('-').map(Number),y=pp[0],m=pp[1],prevYm=m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'),P=HM.meses[prevYm];
+  var pr=P?hmAgg(HM.unit?P.rows.filter(function(r){return r[1]===HM.unit;}):P.rows):null,ad=hmPct(A.ok,A.n),pad=pr&&pr.n?hmPct(pr.ok,pr.n):null,w=hmWorst(A.mom),real=A.met[1]+A.met[2];
+  var dl=(pad==null||ad==null)?'sem mês anterior':'<span class="'+(ad>=pad?'hm-up':'hm-down')+'">'+(ad>=pad?'▲':'▼')+' '+Math.abs(ad-pad)+' p.p.</span> vs '+HM_MES[(m+10)%12];
+  var mt=(meta!=null&&ad!=null)?'<div class="d '+(ad>=meta?'hm-up':'hm-down')+'">'+(ad>=meta?'Dentro':'Abaixo')+' da meta de '+meta+'%</div>':'';
+  document.getElementById('hm-kpis').innerHTML=
+   '<div class="hm-kpi"><div class="l">Adesão à higiene das mãos</div><div class="v hm-up">'+hmFmtP(ad)+'</div><div class="d">'+dl+'</div>'+mt+'</div>'+
+   '<div class="hm-kpi"><div class="l">Oportunidades observadas</div><div class="v">'+A.n+'</div><div class="d">'+A.ok+' realizadas · '+(A.n-A.ok)+' não realizadas</div></div>'+
+   '<div class="hm-kpi"><div class="l">Momento de menor adesão</div><div class="v hm-down">'+(w<0?'–':hmFmtP(hmPct(A.mom[w].ok,A.mom[w].n)))+'</div><div class="d">'+(w<0?'':hmEsc((w+1)+' · '+HM_MOM[w]))+'</div></div>'+
+   '<div class="hm-kpi"><div class="l">Técnica correta</div><div class="v">'+hmFmtP(hmPct(A.corr,real))+'</div><div class="d">das '+real+' higienizações realizadas</div></div>';
+  document.getElementById('hm-momtxt').textContent=uname+' · '+A.n+' oportunidades · '+hmFmtP(ad)+' de adesão';
+  function md(o){return [{lab:'Total',n:o.n,ok:o.ok}].concat(o.mom.map(function(x,i){return {lab:String(i+1),n:x.n,ok:x.ok};}));}
+  hmFig('hm-fmom',function(){hmBars('hm-fmom',md(A));});
+  var hy=Object.keys(HM.meses).sort().slice(-12),hp=hy.map(function(k){var R=HM.unit?HM.meses[k].rows.filter(function(r){return r[1]===HM.unit;}):HM.meses[k].rows,g=hmAgg(R),p=k.split('-');return {lab:HM_MES[+p[1]-1].slice(0,3)+'/'+p[0].slice(2),v:hmPct(g.ok,g.n),cur:k===HM.ym};});
+  document.getElementById('hm-histtxt').textContent=uname+' · '+hp.length+(hp.length===1?' mês importado':' meses importados');
+  hmFig('hm-fhist',function(){hmLine('hm-fhist',hp,meta);});
+  document.getElementById('hm-cats').innerHTML=A.cat.map(function(c,i){return '<div id="hm-cat'+i+'"><div style="font-weight:600;">'+HM_CATS[i]+'</div><div style="font-size:12px;color:var(--text2);">'+c.n+' oportunidades · '+hmFmtP(hmPct(c.ok,c.n))+' de adesão</div><div class="hm-fig" id="hm-fc'+i+'" style="height:220px;"><svg></svg></div><div class="hm-xb" data-html2canvas-ignore="true"><button class="btn" onclick="hmShot(\'hm-cat'+i+'\',\'copy\')">Copiar imagem</button><button class="btn" onclick="hmShot(\'hm-cat'+i+'\',\'dl\')">Baixar PNG</button></div></div>';}).join('');
+  A.cat.forEach(function(c,i){hmFig('hm-fc'+i,function(){hmBars('hm-fc'+i,md(c));});});
+  HM_DRAWS=HM_DRAWS.filter(function(d){return !/^hm-fc/.test(d.id)||document.getElementById(d.id);});
+  var byU=hmGroup(M.rows,function(r){return r[1];}).map(function(x){var g=hmAgg(x[1]);return {u:x[0],n:g.n,p:hmPct(g.ok,g.n)};}).sort(function(a,b){return (b.p-a.p)||(b.n-a.n);});
+  document.getElementById('hm-utit').textContent='Adesão por unidade · '+hmYmName(HM.ym);
+  document.getElementById('hm-ulist').innerHTML=byU.map(function(x){return '<button class="hm-hb'+(x.u===HM.unit?' sel':'')+'" data-u="'+hmEsc(x.u)+'" onclick="hmSetUnit(this.getAttribute(\'data-u\')===HM.unit?\'\':this.getAttribute(\'data-u\'))"><span>'+hmEsc(x.u)+'</span><span class="hm-tr"><i style="width:'+x.p+'%"></i></span><span style="text-align:right;">'+x.p+'%</span><span style="text-align:right;color:var(--text2);">'+x.n+'</span></button>';}).join('')+'<p style="font-size:11px;color:var(--text3);margin-top:6px;">Percentual de adesão e número de oportunidades.</p>';
+  function tr(r){return '<tr>'+r.map(function(c,i){return '<td'+(i?' class="n"':'')+'>'+hmEsc(c)+'</td>';}).join('')+'</tr>';}
+  var ordT=['Manhã','Tarde','Noite'];
+  var tu=hmGroup(rows,function(r){return r[2]||'Sem turno';}).sort(function(a,b){return ordT.indexOf(a[0])-ordT.indexOf(b[0]);}).map(function(x){var g=hmAgg(x[1]);return [x[0],g.n,hmFmtP(hmPct(g.ok,g.n))];});
+  document.getElementById('hm-tturno').innerHTML='<thead><tr><th>Turno</th><th class="n">Oport.</th><th class="n">Adesão</th></tr></thead><tbody>'+tu.map(tr).join('')+'</tbody>';
+  document.getElementById('hm-tmet').innerHTML='<thead><tr><th>Método</th><th class="n">Qtde</th><th class="n">% das oport.</th></tr></thead><tbody>'+[2,1,0].map(function(i){return tr([HM_MET[i],A.met[i],hmFmtP(hmPct(A.met[i],A.n))]);}).join('')+'</tbody>';
+  document.getElementById('hm-tnc').innerHTML='<thead><tr><th>Item</th><th class="n">Qtde</th></tr></thead><tbody>'+[['Higiene realizada com técnica correta',A.corr],['Higiene realizada sem técnica correta',real-A.corr],['Uso de luvas em vez de higiene das mãos',A.lu],['Presença de adornos',A.ad],['Uso de unhas artificiais',A.un],['Quantidade insuficiente de produto',A.qi]].map(tr).join('')+'</tbody>';
+  var pg=hmGroup(rows.filter(function(r){return r[12];}),function(r){return r[12];}).map(function(x){var g=hmAgg(x[1]);return [x[0],g.n,hmFmtP(hmPct(g.ok,g.n))];}),sp=hmAgg(rows.filter(function(r){return !r[12];}));
+  document.getElementById('hm-tpr').innerHTML=pg.length?'<thead><tr><th>Tipo</th><th class="n">Oport.</th><th class="n">Adesão</th></tr></thead><tbody>'+pg.map(tr).join('')+tr(['Sem precaução',sp.n,hmFmtP(hmPct(sp.ok,sp.n))])+'</tbody>':'<tbody><tr><td style="color:var(--text2);">Nenhuma oportunidade em paciente com precaução neste recorte.</td></tr></tbody>';
+  var ob=rows.filter(function(r){return r[11];});
+  document.getElementById('hm-obs').innerHTML=ob.length?'<table class="hm-t"><thead><tr><th>Data</th><th>Unidade</th><th>Profissional</th><th>Momento</th><th>Higiene</th><th>Observação</th></tr></thead><tbody>'+ob.map(function(r){return '<tr><td>'+hmDBR(r[0])+'</td><td>'+hmEsc(r[1])+'</td><td>'+hmEsc(r[3])+'</td><td>'+r[4]+'</td><td>'+HM_MET[r[5]]+'</td><td>'+hmEsc(r[11])+'</td></tr>';}).join('')+'</tbody></table>':'<p style="color:var(--text2);font-size:13px;">Nenhuma observação em texto neste recorte.</p>';
+  // observadores (todas as unidades)
+  var tot={};M.rows.forEach(function(r){var k=r[13]||'(sem nome)';tot[k]=(tot[k]||0)+r[14];});
+  var obs=Object.keys(tot).map(function(k){return [k,tot[k]];}).sort(function(a,b){return (b[1]-a[1])||a[0].localeCompare(b[0],'pt');}),hit=obs.filter(function(o){return o[1]>=MO;});
+  var sc=Math.max.apply(null,[MO*1.2].concat(obs.map(function(o){return o[1];})));function X(v){return Math.min(100,v/sc*100);}
+  document.getElementById('hm-obssum').textContent=hit.length?hit.length+' de '+obs.length+' observadores atingiram a meta de '+MO+' observações em '+hmYmName(HM.ym)+': '+hit.map(function(o){return o[0];}).join(', ')+'.':'Nenhum dos '+obs.length+' observadores atingiu a meta de '+MO+' observações em '+hmYmName(HM.ym)+' até agora.';
+  document.getElementById('hm-robs').innerHTML=obs.map(function(o){var n=o[1];return '<div class="hm-rg'+(n>=MO?' hit':'')+'"><span>'+hmEsc(o[0])+'</span><span class="hm-rt"><i style="width:'+X(n)+'%"></i><b style="left:'+X(MO)+'%"></b></span><span class="c">'+n+'</span><span class="hm-bd">'+(n>=MO?'Meta atingida':'faltam '+(MO-n))+'</span></div>';}).join('');
+  document.getElementById('hm-meses').innerHTML=yms.map(function(k){var x=HM.meses[k];return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);"><div><b>'+hmEsc(hmCap(hmYmName(k)))+'</b><div style="font-size:12px;color:var(--text2);">'+x.rows.length+' registros · '+hmDBR(x.first)+' a '+hmDBR(x.last)+' · importado por '+hmEsc(x.by||'—')+' em '+hmDT(x.at)+'</div></div>'+(adm?'<button class="btn" onclick="hmExcluirMes(\''+k+'\')">Excluir mês</button>':'')+'</div>';}).join('');
+  // resumo
+  var cw=A.cat.map(function(c,i){return {i:i,p:hmPct(c.ok,c.n),n:c.n};}).filter(function(c){return c.n>=3;}).sort(function(a,b){return a.p-b.p;})[0];
+  var t='Em '+hmYmName(HM.ym)+', '+(HM.unit?'a unidade '+HM.unit:'o conjunto das unidades')+' teve '+A.n+' oportunidades de higiene das mãos observadas, com adesão de '+hmFmtP(ad);
+  t+=pad!=null?' ('+(ad>=pad?'alta':'queda')+' de '+Math.abs(ad-pad)+' pontos percentuais em relação a '+HM_MES[(m+10)%12]+', quando foi '+pad+'%).':'.';
+  if(meta!=null&&ad!=null)t+=' O resultado está '+(ad>=meta?'dentro':'abaixo')+' da meta de '+meta+'%.';
+  if(w>=0)t+=' O momento de menor adesão foi o '+(w+1)+' – '+HM_MOM[w].toLowerCase()+' ('+hmFmtP(hmPct(A.mom[w].ok,A.mom[w].n))+' em '+A.mom[w].n+' oportunidades).';
+  if(cw)t+=' Entre as categorias profissionais com ao menos 3 observações, a menor adesão foi de '+HM_CATS[cw.i].toLowerCase()+' ('+cw.p+'%).';
+  if(real)t+=' Das '+real+' higienizações realizadas, '+hmFmtP(hmPct(A.met[2],real))+' usaram produto alcoólico e '+hmFmtP(hmPct(A.corr,real))+' seguiram a técnica correta.';
+  var nc=[[A.lu,'uso de luvas em vez de higiene das mãos'],[A.ad,'presença de adornos'],[A.un,'unhas artificiais'],[A.qi,'quantidade insuficiente de produto']].filter(function(x){return x[0];});
+  if(nc.length)t+=' Não conformidades registradas: '+nc.map(function(x){return x[1]+' ('+x[0]+')';}).join(', ')+'.';
+  document.getElementById('hm-sum').textContent=t;
+}
+function hmRenderLog(){
+  var L=Object.keys(HM.log).map(function(k){return HM.log[k];}).sort(function(a,b){return a.em<b.em?1:-1;}).slice(0,100);
+  document.getElementById('hm-log').innerHTML=L.length?'<table class="hm-t"><thead><tr><th>Quando</th><th>Quem</th><th>O que</th><th>Detalhe</th></tr></thead><tbody>'+L.map(function(l){return '<tr><td style="white-space:nowrap">'+hmDT(l.em)+'</td><td>'+hmEsc(l.usuario)+'</td><td>'+hmEsc(l.acao)+'</td><td>'+hmEsc(l.detalhe)+'</td></tr>';}).join('')+'</tbody></table>':'<p style="color:var(--text2);font-size:13px;">Nenhuma alteração registrada ainda.</p>';
+}
+function hmCopiar(){var t=document.getElementById('hm-sum').textContent;try{navigator.clipboard.writeText(t).then(function(){hmMsg('Resumo copiado.');setTimeout(function(){hmMsg('');},2000);});}catch(e){}}
+
+var HM_H2C=null;
+function hmCarregarH2C(){return HM_H2C||(HM_H2C=new Promise(function(ok,no){if(window.html2canvas)return ok(window.html2canvas);var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=function(){ok(window.html2canvas);};sc.onerror=function(){HM_H2C=null;no(new Error('Não foi possível carregar o gerador de imagem. Verifique a conexão.'));};document.head.appendChild(sc);}));}
+function hmShot(id,modo){
+  var el=document.getElementById(id);if(!el)return;hmMsg('Gerando imagem…');
+  hmCarregarH2C().then(function(h){return h(el,{backgroundColor:'#ffffff',scale:2});}).then(function(cv){
+    cv.toBlob(function(b){
+      function baixar(){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=id+'.png';a.click();hmMsg('Imagem baixada.');setTimeout(function(){hmMsg('');},2000);}
+      if(modo==='dl'||!(navigator.clipboard&&window.ClipboardItem)){baixar();return;}
+      navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(function(){hmMsg('Imagem copiada. É só colar (Ctrl+V).');setTimeout(function(){hmMsg('');},2500);}).catch(baixar);
+    },'image/png');
+  }).catch(function(e){hmMsg(hmEsc(e&&e.message||e),true);});
+}
+TAB_FNS.higiene=hmShow;
 </script>
 </body>
 </html>
