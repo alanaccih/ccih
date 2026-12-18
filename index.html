@@ -1297,10 +1297,10 @@ function fazerLogout() {
    ========================================================= */
 var USUARIOS = {
   'alana@ccih.com.br':    { nome: 'Alana',    admin: true  },
-  'maxson@ccih.com.br':   { nome: 'Maxson',   admin: false },
+  'maxson@ccih.com.br':   { nome: 'Maxson',   admin: false, hm: true },
   'victoria@ccih.com.br': { nome: 'Victoria', admin: false },
   'felipe@ccih.com.br':   { nome: 'Felipe',   admin: false },
-  'jaqueline@ccih.com.br':{ nome: 'Jaqueline', admin: false },
+  'jaqueline@ccih.com.br':{ nome: 'Jaqueline', admin: false, hm: true },
   'ccih@ccih.com.br':     { nome: 'CCIH',     admin: true  }
 };
 
@@ -1310,6 +1310,10 @@ function getNomeUsuario(email) {
   if (!email) return 'Desconhecido';
   var u = USUARIOS[email.toLowerCase()];
   return u ? u.nome : email.split('@')[0];
+}
+
+function podeHM() {
+  return !!(_usuarioAtual && (_usuarioAtual.admin === true || _usuarioAtual.hm === true));
 }
 
 function isAdmin() {
@@ -1322,7 +1326,7 @@ auth.onAuthStateChanged(function(user) {
     // Identifica o usuário logado
     var email = (user.email || '').toLowerCase();
     var info  = USUARIOS[email] || { nome: email.split('@')[0], admin: false };
-    _usuarioAtual = { email: email, nome: info.nome, admin: info.admin };
+    _usuarioAtual = { email: email, nome: info.nome, admin: info.admin, hm: info.hm === true };
 
     tela.style.display = 'none';
     document.getElementById('login-email').value = '';
@@ -5033,14 +5037,14 @@ function hmLigar(){
   },function(err){HM.ligado=false;hmMsg('Não foi possível ler os dados de higiene das mãos: '+hmEsc(err&&err.message),true);});
 }
 function hmLogar(acao,detalhe){try{db.ref(HM_REF+'/log').push({em:new Date().toISOString(),usuario:getNomeUsuario(_usuarioAtual&&_usuarioAtual.email),acao:acao,detalhe:detalhe||''});}catch(e){}}
-function hmSalvarMeta(v){if(!isAdmin())return;var n=parseInt(v,10);if(isNaN(n)||n<0||n>100){hmMsg('Meta inválida (0 a 100).',true);return;}db.ref(HM_REF+'/config/meta').set(n).then(function(){hmLogar('Alterou a meta de adesão',n+'%');});}
-function hmSalvarMetaObs(v){if(!isAdmin())return;var n=parseInt(v,10);if(isNaN(n)||n<1||n>999){hmMsg('Meta inválida.',true);return;}db.ref(HM_REF+'/config/metaObs').set(n).then(function(){hmLogar('Alterou a meta dos observadores',String(n));});}
+function hmSalvarMeta(v){if(!podeHM())return;var n=parseInt(v,10);if(isNaN(n)||n<0||n>100){hmMsg('Meta inválida (0 a 100).',true);return;}db.ref(HM_REF+'/config/meta').set(n).then(function(){hmLogar('Alterou a meta de adesão',n+'%');});}
+function hmSalvarMetaObs(v){if(!podeHM())return;var n=parseInt(v,10);if(isNaN(n)||n<1||n>999){hmMsg('Meta inválida.',true);return;}db.ref(HM_REF+'/config/metaObs').set(n).then(function(){hmLogar('Alterou a meta dos observadores',String(n));});}
 function hmSetMes(v){HM.ym=v;HM.unit='';hmRender();}
 function hmSetUnit(u){HM.unit=u;hmRender();}
 
 /* ---------- importação ---------- */
 function hmArquivo(inp){
-  var f=inp.files&&inp.files[0];inp.value='';if(!f||!isAdmin())return;
+  var f=inp.files&&inp.files[0];inp.value='';if(!f||!podeHM())return;
   hmMsg('Lendo '+hmEsc(f.name)+'…');
   var rd=new FileReader();
   rd.onload=function(){
@@ -5058,21 +5062,21 @@ function hmArquivo(inp){
 }
 function hmCancelar(){HM.pending=null;hmMsg('');}
 function hmSalvarImport(){
-  var P=HM.pending;if(!P||!isAdmin())return;HM.pending=null;hmMsg('Salvando…');
+  var P=HM.pending;if(!P||!podeHM())return;HM.pending=null;hmMsg('Salvando…');
   var por=getNomeUsuario(_usuarioAtual&&_usuarioAtual.email),at=new Date().toISOString(),jobs=P.meses.map(function(x){
     return db.ref(HM_REF+'/meses/'+x.ym).set({rows:x.rows,first:x.first,last:x.last,at:at,by:por,file:P.file,hosp:P.hosp||'',n:x.rows.length});});
   Promise.all(jobs).then(function(){HM.ym=P.meses[P.meses.length-1].ym;hmLogar('Importou',P.meses.map(function(x){return hmYmName(x.ym)+' ('+x.rows.length+')';}).join(', ')+' · '+P.file);hmMsg('Dados salvos: '+P.meses.map(function(x){return hmCap(hmYmName(x.ym));}).join(', ')+'.');})
   .catch(function(e){hmMsg('Não foi possível salvar: '+hmEsc(e&&e.message),true);});
 }
 function hmExcluirMes(ym){
-  if(!isAdmin())return;if(!confirm('Excluir os dados de '+hmCap(hmYmName(ym))+'? Esta ação não pode ser desfeita.'))return;
+  if(!podeHM())return;if(!confirm('Excluir os dados de '+hmCap(hmYmName(ym))+'? Esta ação não pode ser desfeita.'))return;
   db.ref(HM_REF+'/meses/'+ym).remove().then(function(){hmLogar('Excluiu mês',hmYmName(ym));hmMsg(hmCap(hmYmName(ym))+' excluído.');}).catch(function(e){hmMsg('Erro: '+hmEsc(e&&e.message),true);});
 }
 
 /* ---------- tela ---------- */
 function hmShow(){hmLigar();hmRender();}
 function hmRender(){
-  var adm=isAdmin(),yms=Object.keys(HM.meses).sort().reverse(),has=yms.length>0;
+  var adm=podeHM(),yms=Object.keys(HM.meses).sort().reverse(),has=yms.length>0;
   document.getElementById('hm-imp-wrap').style.display=adm?'':'none';
   document.getElementById('hm-vazio').style.display=has?'none':'block';
   document.getElementById('hm-vazio').textContent=adm?'Nenhum mês importado ainda. Use “Importar Excel” para começar.':'Nenhum mês importado ainda.';
@@ -5162,8 +5166,8 @@ function hmShot(id,modo){
 /* ---------- Consumo de álcool gel / sabão líquido ---------- */
 function hcMeta(){return HM.cfg&&HM.cfg.metaAlcool!=null?Number(HM.cfg.metaAlcool):20;}
 function hcMetaS(){return HM.cfg&&HM.cfg.metaSabao!=null?Number(HM.cfg.metaSabao):20;}
-function hcSalvarMetaS(v){if(!isAdmin())return;var n=parseFloat(v);if(isNaN(n)||n<0){hcMsg('Meta inválida.',true);return;}db.ref(HM_REF+'/config/metaSabao').set(n).then(function(){hmLogar('Alterou meta de consumo de sabão',n+' mL/paciente-dia');});}
-function hcSalvarMeta(v){if(!isAdmin())return;var n=parseFloat(v);if(isNaN(n)||n<0){hcMsg('Meta inválida.',true);return;}db.ref(HM_REF+'/config/metaAlcool').set(n).then(function(){hmLogar('Alterou meta de consumo de álcool',n+' mL/paciente-dia');});}
+function hcSalvarMetaS(v){if(!podeHM())return;var n=parseFloat(v);if(isNaN(n)||n<0){hcMsg('Meta inválida.',true);return;}db.ref(HM_REF+'/config/metaSabao').set(n).then(function(){hmLogar('Alterou meta de consumo de sabão',n+' mL/paciente-dia');});}
+function hcSalvarMeta(v){if(!podeHM())return;var n=parseFloat(v);if(isNaN(n)||n<0){hcMsg('Meta inválida.',true);return;}db.ref(HM_REF+'/config/metaAlcool').set(n).then(function(){hmLogar('Alterou meta de consumo de álcool',n+' mL/paciente-dia');});}
 var HC={setor:'',ano:'',cmp:'',charts:{},edit:null};
 function hcKey(n){return String(n).trim().replace(/[.#$\[\]\/]/g,'-');}
 function hcNum(v){return v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -5183,12 +5187,12 @@ function hcSetSetor(v){HC.setor=v;HC.ano='';hcLimpar();hcRender();}
 function hcSetAno(v){HC.ano=v;hcRender();}
 function hcSetCmp(v){HC.cmp=v;hcRender();}
 function hcNovoSetor(){
-  if(!isAdmin())return;var n=prompt('Nome do novo setor (ex.: UTI 01):');if(!n||!n.trim())return;n=n.trim();var k=hcKey(n);
+  if(!podeHM())return;var n=prompt('Nome do novo setor (ex.: UTI 01):');if(!n||!n.trim())return;n=n.trim();var k=hcKey(n);
   if(HM.consumo&&HM.consumo[k]){hcMsg('Esse setor já existe.',true);return;}
   db.ref(HM_REF+'/consumo/'+k+'/nome').set(n).then(function(){HC.setor=k;hmLogar('Criou setor de consumo',n);}).catch(function(e){hcMsg('Erro: '+(e&&e.message),true);});
 }
 function hcExcluirSetor(){
-  if(!isAdmin()||!HC.setor)return;var s=HM.consumo[HC.setor];
+  if(!podeHM()||!HC.setor)return;var s=HM.consumo[HC.setor];
   if(!confirm('Excluir o setor "'+(s.nome||HC.setor)+'" e todos os seus dados de consumo? Esta ação não pode ser desfeita.'))return;
   db.ref(HM_REF+'/consumo/'+HC.setor).remove().then(function(){hmLogar('Excluiu setor de consumo',s.nome||HC.setor);HC.setor='';}).catch(function(e){hcMsg('Erro: '+(e&&e.message),true);});
 }
@@ -5199,7 +5203,7 @@ function hcEditar(ym){
   document.getElementById('hc-ftit').textContent='Editando '+hmCap(hmYmName(ym));window.scrollTo(0,0);
 }
 function hcSalvar(){
-  if(!isAdmin()||!HC.setor){hcMsg('Escolha ou crie um setor primeiro.',true);return;}
+  if(!podeHM()||!HC.setor){hcMsg('Escolha ou crie um setor primeiro.',true);return;}
   var ym=document.getElementById('hc-f-ym').value,a=parseFloat(document.getElementById('hc-f-a').value),s=parseFloat(document.getElementById('hc-f-s').value),p=parseFloat(document.getElementById('hc-f-p').value);
   if(!/^\d{4}-\d{2}$/.test(ym)){hcMsg('Informe o mês/ano.',true);return;}
   if(isNaN(a)||a<0||isNaN(s)||s<0){hcMsg('Informe álcool gel e sabão líquido (0 ou mais).',true);return;}
@@ -5209,7 +5213,7 @@ function hcSalvar(){
   db.ref(HM_REF+'/consumo/'+HC.setor+'/meses/'+ym).set({a:a,s:s,p:p}).then(function(){hmLogar(ja?'Alterou consumo':'Inseriu consumo',nome+' · '+hmYmName(ym));HC.ano=ym.slice(0,4);hcLimpar();hcMsg('Salvo: '+nome+' · '+hmYmName(ym)+'.');}).catch(function(e){hcMsg('Erro ao salvar: '+(e&&e.message),true);});
 }
 function hcExcluirMes(ym){
-  if(!isAdmin())return;if(!confirm('Excluir '+hmYmName(ym)+' deste setor?'))return;
+  if(!podeHM())return;if(!confirm('Excluir '+hmYmName(ym)+' deste setor?'))return;
   db.ref(HM_REF+'/consumo/'+HC.setor+'/meses/'+ym).remove().then(function(){hmLogar('Excluiu consumo',(HM.consumo[HC.setor].nome||HC.setor)+' · '+hmYmName(ym));}).catch(function(e){hcMsg('Erro: '+(e&&e.message),true);});
 }
 
@@ -5228,7 +5232,7 @@ function hcPV(dec,rot){return {id:'valores',afterDatasetsDraw:function(ch){
 function hcPrep(on){HC.labels=!!on;Object.keys(HC.charts).forEach(function(k){try{HC.charts[k].update('none');}catch(e){}});}
 function hcChart(id,cfg){if(HC.charts[id]){try{HC.charts[id].destroy();}catch(e){}}var el=document.getElementById(id);if(!el||typeof Chart==='undefined')return;HC.charts[id]=new Chart(el,cfg);}
 function hcRender(){
-  var adm=isAdmin(),ss=hcSetores();
+  var adm=podeHM(),ss=hcSetores();
   var mi=document.getElementById('hc-meta');if(document.activeElement!==mi)mi.value=hcMeta();mi.disabled=!adm;var ms=document.getElementById('hc-metas');if(document.activeElement!==ms)ms.value=hcMetaS();ms.disabled=!adm;
   Array.prototype.forEach.call(document.querySelectorAll('.hc-adm'),function(e){e.style.display=adm?'':'none';});
   if(HC.setor&&ss.indexOf(HC.setor)<0)HC.setor='';
