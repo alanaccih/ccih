@@ -304,6 +304,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);}
 .hm-note{border:1px solid var(--border);background:var(--surface);border-radius:var(--r);padding:12px 14px;margin-bottom:1rem;font-size:13px}.hm-note.er{border-color:#b4326e;color:#b4326e}
 .hm-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}.hm-hb.sel{background:var(--accent-bg)}
 .badge{font-family:var(--font-m);font-size:11px;}
+#tab-registros thead th{position:sticky;top:0;background:var(--surface);z-index:2;box-shadow:0 1px 0 var(--border)}
 #tab-iras .ir-top{border-radius:16px;overflow:hidden;border:1px solid #dfe6e2;margin-bottom:18px;background:#fff}
 #tab-iras .hd{background:#12402f;color:#fff;padding:26px 32px 22px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
 #tab-iras .hd small{display:block;font-size:12px;letter-spacing:.14em;font-weight:600;color:#cfe6da;text-transform:uppercase}
@@ -583,7 +584,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);}
 <div class="section" id="tab-registros">
   <div class="phdr">
     <div><div class="ptitle">Registros</div><div class="psub">Histórico completo de solicitações</div></div>
-    <button class="btn" onclick="exportCSV()"><svg viewBox="0 0 13 13" fill="none"><path d="M6.5 1v8M3.5 6l3 3 3-3M1 10h11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Exportar CSV</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" id="btn-del-semaud" onclick="excluirSemAuditoria()" style="display:none;color:#b4326e;border-color:#b4326e;">Excluir registros sem auditoria</button><button class="btn" onclick="exportCSV()"><svg viewBox="0 0 13 13" fill="none"><path d="M6.5 1v8M3.5 6l3 3 3-3M1 10h11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Exportar CSV</button></div>
   </div>
   <div class="card">
     <div class="frow">
@@ -598,7 +599,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);}
       <input type="date" id="fr-de" onchange="renderReg()" title="A partir de">
       <input type="date" id="fr-ate" onchange="renderReg()" title="Até">
     </div>
-    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+    <div id="reg-scroll" style="overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 300px);min-height:260px;">
     <table style="min-width:900px;"><thead><tr><th>Atendimento</th><th>Procedimento</th><th>Antibiótico</th><th>Valor</th><th>Equipe</th><th>Médico</th><th>Data</th><th>Duração</th><th>Status</th><th>Auditoria</th><th>Ações</th></tr></thead>
     <tbody id="all-tbody"><tr><td colspan="11" class="empty">Nenhum registro encontrado.</td></tr></tbody></table>
     </div>
@@ -1434,6 +1435,7 @@ auth.onAuthStateChanged(function(user) {
     // Mostra painel admin se for administrador
     var adminNav = document.getElementById('nav-admin');
     if (adminNav) adminNav.style.display = isAdmin() ? 'block' : 'none';
+    var bdel = document.getElementById('btn-del-semaud'); if (bdel) bdel.style.display = isAdmin() ? '' : 'none';
 
     ativarSincronizacaoTempoReal();
   } else {
@@ -4381,6 +4383,23 @@ function verDet(idx) {
     '<button onclick="editarSol(' + idx + ');document.getElementById(\'modal\').classList.remove(\'on\')" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;font-size:13px;font-family:var(--font-b);border-radius:6px;cursor:pointer;border:1px solid var(--border);background:none;color:var(--text2);margin-left:6px;">Editar</button>' +
     '<button onclick="excluirSol(' + idx + ');document.getElementById(\'modal\').classList.remove(\'on\')" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;font-size:13px;font-family:var(--font-b);border-radius:6px;cursor:pointer;border:1px solid #f0c0c0;background:none;color:var(--red);margin-left:6px;">Excluir</button>';
   document.getElementById('modal').classList.add('on');
+}
+
+function excluirSemAuditoria() {
+  if (!isAdmin()) { toast('Somente o administrador pode excluir em lote.', true); return; }
+  var n = sols.filter(function(s){ return !isAuditado(s); }).length;
+  if (!n) { toast('Não há registros sem auditoria.'); return; }
+  if (!confirm('Excluir ' + n + ' registro(s) SEM auditoria de antibióticos (de ' + sols.length + ' no total)?\n\nAntes, será baixado automaticamente um arquivo de backup com todos os registros, para você poder restaurar se precisar.')) return;
+  exportarJSON();
+  setTimeout(function(){
+    var t = prompt('Backup baixado. Para confirmar a exclusão de ' + n + ' registro(s), digite EXCLUIR:');
+    if (t === null || String(t).trim().toUpperCase() !== 'EXCLUIR') { toast('Exclusão cancelada. Nada foi apagado.'); return; }
+    var antes = sols.length;
+    sols = sols.filter(function(s){ return isAuditado(s); });
+    save();
+    toast((antes - sols.length) + ' registro(s) sem auditoria excluído(s).');
+    renderReg(); renderDash();
+  }, 600);
 }
 
 function excluirSol(idx) {
