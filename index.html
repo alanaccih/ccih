@@ -886,14 +886,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);}
     </div>
   </div>
 
-  <!-- Tabela detalhe de segurança -->
+  <!-- Tabela detalhe de segurança (recolhida por padrão) -->
   <div class="card" style="margin-bottom:1.5rem;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
       <div>
         <div class="ctitle">Detalhe por cirurgia</div>
         <div style="font-size:11px;color:var(--text3);font-family:var(--font-d);margin-top:2px;">Intervalo entre infusão e início da cirurgia</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn" id="seg-toggle" onclick="toggleSegDet()" style="font-size:12px;">Mostrar detalhes ▾</button>
+    </div>
+    <div id="seg-det" style="display:none;margin-top:1rem;">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:.75rem;">
         <select id="seg-filtro" onchange="renderCharts()" style="font-size:12px;padding:5px 9px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--text);">
           <option value="todos">Todos</option>
           <option value="seguro">Cirurgia segura</option>
@@ -902,11 +905,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);}
           <option value="sem_dado">Sem dado de horário</option>
         </select>
       </div>
+      <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Atendimento</th><th>Procedimento</th><th>Equipe</th><th>Médico</th><th>Data</th><th>Início</th><th>Infusão</th><th>Intervalo</th><th>Classificação</th></tr></thead>
+        <tbody id="seg-tbody"><tr><td colspan="9" class="empty">Nenhum dado disponível.</td></tr></tbody>
+      </table>
+      </div>
     </div>
-    <table>
-      <thead><tr><th>Atendimento</th><th>Procedimento</th><th>Equipe</th><th>Médico</th><th>Data</th><th>Início</th><th>Infusão</th><th>Intervalo</th><th>Classificação</th></tr></thead>
-      <tbody id="seg-tbody"><tr><td colspan="9" class="empty">Nenhum dado disponível.</td></tr></tbody>
-    </table>
   </div>
 
   <div class="cgrid">
@@ -4383,6 +4388,12 @@ function verDet(idx) {
     '<button onclick="editarSol(' + idx + ');document.getElementById(\'modal\').classList.remove(\'on\')" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;font-size:13px;font-family:var(--font-b);border-radius:6px;cursor:pointer;border:1px solid var(--border);background:none;color:var(--text2);margin-left:6px;">Editar</button>' +
     '<button onclick="excluirSol(' + idx + ');document.getElementById(\'modal\').classList.remove(\'on\')" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;font-size:13px;font-family:var(--font-b);border-radius:6px;cursor:pointer;border:1px solid #f0c0c0;background:none;color:var(--red);margin-left:6px;">Excluir</button>';
   document.getElementById('modal').classList.add('on');
+}
+
+function toggleSegDet(){
+  var d=document.getElementById('seg-det'),b=document.getElementById('seg-toggle');if(!d)return;
+  var abrir=d.style.display==='none';d.style.display=abrir?'block':'none';
+  b.textContent=abrir?'Ocultar detalhes ▴':'Mostrar detalhes ▾';
 }
 
 function excluirSemAuditoria() {
